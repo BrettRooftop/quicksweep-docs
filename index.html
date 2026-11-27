@@ -606,9 +606,12 @@
       .guide-section { break-inside: avoid; page-break-inside: avoid; margin-bottom: 28px; }
       .screenshot-container { flex: 0 0 240px !important; max-width: 240px !important; }
       .screenshot-mat { cursor: default !important; box-shadow: none !important; }
-      .faq-item { display: block !important; }
+      .section-header { break-after: avoid !important; page-break-after: avoid !important; }
+      #faq.guide-section { break-inside: auto !important; page-break-inside: auto !important; }
+      .faq-item { display: block !important; break-inside: avoid !important; page-break-inside: avoid !important; }
       .faq-item > * { display: block !important; }
       .faq-item > summary { display: flex !important; pointer-events: none !important; }
+      details.faq-item::details-content { content-visibility: visible !important; display: block !important; }
       .faq-chevron { display: none !important; }
     }
   </style>
@@ -1007,7 +1010,7 @@
             <span class="faq-chevron">&#9658;</span>
           </summary>
           <div class="faq-content">
-            Click <span class="ui-pill">?</span> in the top header and select <strong>Share Plugin Link</strong> or open <a href="https://en.editingtools.io/plugins/quicksweep/" target="_blank">editingtools.io/plugins/quicksweep</a>. For Single User, Team, and Enterprise terms, see the <a href="License_Agreement_QuickSweep.pdf" target="_blank">End-User License Agreement (PDF)</a>.
+            Click <span class="ui-pill">?</span> in the top header and select <strong>Share Plugin Link</strong> or open <a href="https://en.editingtools.io/plugins/quicksweep/" target="_blank">editingtools.io/plugins/quicksweep</a>. For Single User, Team, and Enterprise terms, see the <a href="https://brettrooftop.github.io/quicksweep-docs/License_Agreement_QuickSweep.pdf" target="_blank">End-User License Agreement (PDF)</a>.
           </div>
         </details>
 
@@ -1031,7 +1034,7 @@
         <span class="footer-divider">&middot;</span>
         <a href="mailto:brett.dev@editingtools.io">brett.dev@editingtools.io</a>
         <span class="footer-divider">&middot;</span>
-        <a href="License_Agreement_QuickSweep.pdf" target="_blank">License Agreement</a>
+        <a href="https://brettrooftop.github.io/quicksweep-docs/License_Agreement_QuickSweep.pdf" target="_blank">License Agreement</a>
       </div>
     </footer>
 
@@ -1059,6 +1062,36 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeLightbox();
     });
+
+    const faqStateSnapshot = new WeakMap();
+    function expandFaqsForPrint() {
+      document.querySelectorAll('details.faq-item').forEach((el) => {
+        if (!faqStateSnapshot.has(el)) {
+          faqStateSnapshot.set(el, el.open);
+        }
+        el.open = true;
+      });
+    }
+    function restoreFaqsAfterPrint() {
+      document.querySelectorAll('details.faq-item').forEach((el) => {
+        if (faqStateSnapshot.has(el)) {
+          el.open = faqStateSnapshot.get(el);
+          faqStateSnapshot.delete(el);
+        }
+      });
+    }
+    window.addEventListener('beforeprint', expandFaqsForPrint);
+    window.addEventListener('afterprint', restoreFaqsAfterPrint);
+    const printMediaQuery = window.matchMedia && window.matchMedia('print');
+    if (printMediaQuery) {
+      if (printMediaQuery.matches) expandFaqsForPrint();
+      if (typeof printMediaQuery.addEventListener === 'function') {
+        printMediaQuery.addEventListener('change', (e) => {
+          if (e.matches) expandFaqsForPrint();
+          else restoreFaqsAfterPrint();
+        });
+      }
+    }
   </script>
 
 </body>
